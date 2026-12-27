@@ -1,0 +1,88 @@
+---
+title: 'Zero-Downtime Migration from Legacy ECS Scripts to Multi-AZ EKS & Argo CD'
+clientType: 'Series B Fintech Payments Platform'
+role: 'Principal Cloud & Kubernetes Consultant'
+timeline: '7 weeks'
+stack:
+  - 'AWS EKS'
+  - 'Terraform'
+  - 'Argo CD'
+  - 'Argo Rollouts'
+  - 'Route 53'
+  - 'AWS ALB'
+tags:
+  - 'AWS'
+  - 'Kubernetes'
+  - 'Terraform'
+  - 'CI/CD'
+summary: 'Replaced fragile bash-driven ECS deployments with reproducible multi-AZ EKS, IRSA least-privilege security, and weighted ALB canary cutovers across six payments services.'
+metrics:
+  - label: 'Cutover Downtime'
+    value: '0 sec'
+    note: 'Weighted ALB traffic shifting'
+  - label: 'Prod Availability'
+    value: '99.98%'
+    note: 'Up from 99.6% prior quarter'
+  - label: 'Rollback Time'
+    value: '< 45s'
+    note: 'Automated Argo Rollouts abort'
+  - label: 'Deploy Frequency'
+    value: '4.5x'
+    note: 'Weekly batches -> daily merges'
+featured: true
+publishedAt: 2026-09-02
+diagramId: 'ecs-to-eks'
+placeholderNote: true
+---
+
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## Context & Problem
+
+A payments API handling \$180M in annual transaction volume ran on six AWS ECS services provisioned years earlier through a mix of console edits and bash scripts. Deployments required a 30-minute freeze window, failed health checks frequently left tasks stuck draining, and staging drifted far enough from production that hotfixes regularly broke downstream webhooks.
+
+Leadership wanted a unified, version-controlled platform with deterministic rollbacks and clean environment parity—without risking a single dropped payment webhook during migration.
+
+## Constraints
+
+- **Zero downtime tolerance** on public webhook and checkout endpoints during business hours.
+- **Keep existing RDS Aurora PostgreSQL and ElastiCache Redis clusters untouched** to avoid dual-write database risk.
+- **Small internal team (4 backend engineers)**: the target platform had to avoid heavy custom operators or opaque abstractions.
+
+## Architecture & Approach
+
+<ArchitectureDiagram diagramId="ecs-to-eks" />
+
+### 1. Reproducible Terraform Foundation
+
+We built a three-layer Terraform layout (`network`, `eks-core`, `platform-addons`) backed by S3 + DynamoDB state locking, separating slow-changing VPC/IAM resources from cluster addons. Every service received a dedicated IAM Role for Service Accounts (IRSA) scoped strictly to its SQS queues, KMS keys, and Secrets Manager paths.
+
+### 2. Progressive Cutover via Weighted Target Groups
+
+Instead of a risky DNS "big bang" flip, we attached both the legacy ECS target group and the new EKS AWS Load Balancer Controller target group to the existing production ALB listener using weighted routing:
+
+1. **Shadow & smoke verification:** Internal header-routed traffic (`X-Canary: eks`) hit EKS pods against production Aurora read replicas and idempotent endpoints.
+2. **5% -> 25% -> 50% -> 100% ramp:** Shifted live traffic per microservice across 48-hour windows while watching P99 latency, 5xx rates, and Aurora connection pool saturation.
+3. **Argo Rollouts canary gates:** Once on EKS, every subsequent deploy ran automated Prometheus metric analysis before promoting past 20% traffic.
+
+### 3. Standardized Helm Chart Instead of 6 Bespoke Manifests
+
+To keep maintenance effortless for a 4-person backend team, we authored one internal `service-base` Helm chart covering Deployment, HPA, PDB, ServiceAccount, and ExternalSecrets, parameterized by a 35-line `values.yaml` per service.
+
+## Stack
+
+- **Orchestration:** AWS EKS (1.31), AWS Load Balancer Controller, External Secrets Operator
+- **GitOps & Delivery:** Argo CD, Argo Rollouts, GitHub Actions (OIDC)
+- **IaC & Data:** Terraform, AWS Aurora PostgreSQL, Route 53, ALB
+
+## Measurable Outcomes
+
+- **Zero seconds of customer-facing downtime** across all six production service cutovers.
+- **Production uptime improved from 99.6% to 99.98%** over the two quarters following migration, eliminating failed-deploy outages.
+- **Automated rollbacks complete in under 45 seconds** whenever P99 latency or HTTP 5xx thresholds trip during a canary.
+- **Staging and production drift dropped to zero**, enabling engineers to ship small PRs daily instead of batching risky weekly releases.
+
+## Lessons Learned
+
+1. **Share the data plane during migration.** Keeping Aurora and Redis stationary while migrating the stateless compute layer cut migration complexity in half and made instant rollback trivial.
+2. **One boring Helm chart beats six custom templates.** Backend engineers adopted EKS comfortably because every service followed the exact same `values.yaml` contract.

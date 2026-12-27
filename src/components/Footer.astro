@@ -1,0 +1,48 @@
+---
+import { SITE_CONFIG } from '../config/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-[var(--border)] bg-[var(--surface)]/40">
+  <div
+    class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10 text-sm text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6"
+  >
+    <div class="space-y-1">
+      <p class="font-medium text-[var(--text)]">
+        {SITE_CONFIG.name} · Independent Cloud &amp; DevOps Engineer
+      </p>
+      <p class="font-mono text-xs">{SITE_CONFIG.location}</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+      <a href="/case-studies" class="hover:text-[var(--text)]">Case Studies</a>
+      <a href="/about" class="hover:text-[var(--text)]">About &amp; FAQ</a>
+      <a href="/writing" class="hover:text-[var(--text)]">Notes</a>
+      <a href="/contact" class="hover:text-[var(--text)]">Contact</a>
+      <a
+        href={SITE_CONFIG.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-[var(--text)]"
+      >
+        GitHub
+      </a>
+      <a
+        href={SITE_CONFIG.linkedinUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-[var(--text)]"
+      >
+        LinkedIn
+      </a>
+    </div>
+  </div>
+  <div class="border-t border-[var(--border)]/70">
+    <div
+      class="mx-auto flex max-w-5xl flex-col justify-between gap-2 px-4 py-4 font-mono text-[11px] text-[var(--text-muted)] sm:flex-row sm:px-6"
+    >
+      <span>&copy; {year} {SITE_CONFIG.name}. Static Astro build.</span>
+      <span>Metrics &amp; client scenarios in template are editable placeholders.</span>
+    </div>
+  </div>
+</footer>

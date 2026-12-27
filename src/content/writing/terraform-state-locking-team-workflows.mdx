@@ -1,0 +1,27 @@
+---
+title: 'Boring Terraform State Workflows That Survive a Growing Team'
+summary: 'Practical guardrails for splitting Terraform state by blast radius, enforcing plan reviews in CI, and avoiding monolithic root modules.'
+publishedAt: 2026-08-18
+tags:
+  - 'Terraform'
+  - 'CI/CD'
+readingTime: '5 min read'
+draft: false
+---
+
+Most Terraform pain I see at Series A and B companies comes from one architectural choice: **everything lives in a single state file**. Changing an IAM policy for a staging Lambda ends up refreshing 900 production resources—and one bad lock blocks the entire team.
+
+## Split by Change Cadence, Not Just Environment
+
+Rather than one `prod/main.tf`, separate state into three layers per environment:
+
+1. **`01-network`:** VPC, subnets, NAT/VPC endpoints, Transit Gateway. Changes a few times a year.
+2. **`02-data`:** RDS, ElastiCache, KMS keys, S3 buckets. High blast radius; strict `prevent_destroy` rules.
+3. **`03-compute`:** EKS/ECS services, autoscaling policies, IAM service roles. Changes weekly.
+
+## Four Rules That Keep Merges Safe
+
+- **Use native S3 lockfiles (`use_lockfile = true` in Terraform 1.10+) or DynamoDB locking**—never local state.
+- **Run `terraform plan` on PRs via GitHub OIDC**, posting the concise diff back to the PR comment. Apply only from protected `main` after review.
+- **Never share workspaces across prod and staging accounts.** Isolate AWS/GCP accounts at the IAM role level so a typo in `TF_VAR_env` cannot touch production.
+- **Schedule weekly drift detection.** A read-only scheduled `terraform plan -detailed-exitcode` job in GitHub Actions catches console hotfixes before they become merge surprises.

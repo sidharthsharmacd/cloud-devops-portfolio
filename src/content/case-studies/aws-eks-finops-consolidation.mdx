@@ -1,0 +1,107 @@
+---
+title: 'Cutting AWS EKS & VPC Egress Spend by 38% Without Touching Feature Velocity'
+clientType: 'Series B B2B Analytics SaaS'
+role: 'Lead Infrastructure & FinOps Consultant'
+timeline: '5 weeks'
+stack:
+  - 'AWS EKS'
+  - 'Karpenter'
+  - 'Terraform'
+  - 'VPC Endpoints'
+  - 'RDS PostgreSQL'
+  - 'Kubecost'
+tags:
+  - 'AWS'
+  - 'Kubernetes'
+  - 'Terraform'
+  - 'FinOps'
+summary: 'Diagnosed a $41.2k/mo AWS bill driven by over-provisioned static node groups, cross-AZ NAT egress, and 24/7 staging databases—reducing monthly spend to $25.6k/mo in five weeks.'
+metrics:
+  - label: 'Monthly AWS Spend'
+    value: '-38%'
+    note: '$41.2k -> $25.6k / mo'
+  - label: 'NAT Gateway Egress'
+    value: '-79%'
+    note: '$6.8k -> $1.4k / mo'
+  - label: 'Pod Scheduling p95'
+    value: '28s'
+    note: 'Down from 3m 40s'
+  - label: 'Payback Period'
+    value: '< 4 weeks'
+    note: 'Net savings $187k annualized'
+featured: true
+publishedAt: 2026-10-14
+diagramId: 'eks-finops'
+placeholderNote: true
+---
+
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## Context & Problem
+
+A 45-engineer B2B analytics company saw its AWS bill climb from \$24,000/month to \$41,200/month over nine months while customer traffic grew only 18%. Finance flagged the unit-economics drift, and engineering leadership needed savings without slowing product sprints or risking production stability.
+
+An initial Cost & Usage Report (CUR) breakdown showed three hidden cost drivers:
+
+1. **Static EKS managed node groups** running `m5.2xlarge` instances at 19% average CPU utilization because pods had inflated CPU requests and cluster autoscaler could not bin-pack across instance families.
+2. **\$6,800/month in NAT Gateway data processing**, largely caused by worker nodes pulling container images from ECR and writing parquet batches to S3 over public internet routes instead of VPC endpoints.
+3. **14 staging and QA RDS PostgreSQL instances** running 24/7 on `db.r6g.large` tiers despite zero usage outside US/EU working hours.
+
+## Constraints
+
+- Zero production downtime and no forced re-architecting of customer-facing ingestion pipelines.
+- Maintain strict SOC 2 private-subnet isolation (no assigning public IPs to worker nodes).
+- Changes had to be codified in the team's existing Terraform repositories—no manual console click-ops.
+
+## Architecture & Approach
+
+<ArchitectureDiagram diagramId="eks-finops" />
+
+### 1. Eliminating Unnecessary NAT Egress
+
+Before touching compute sizing, I traced VPC Flow Logs for the top five NAT Gateway talkers. Almost 80% of billable NAT traffic was internal AWS API traffic: ECR image layer pulls, S3 analytics exports, and CloudWatch log shipping.
+
+We added S3 Gateway Endpoints (free) and ECR/STS/Logs Interface Endpoints via Terraform, updating private route tables across all three availability zones. NAT Gateway processing dropped from \$6,800/month to \$1,420/month within 48 hours of apply.
+
+### 2. Migrating Static Node Groups to Karpenter + Graviton3
+
+We replaced four rigid Managed Node Groups with Karpenter `NodePool` definitions targeting `c7g`, `m7g`, and `r7g` Graviton3 families, using Spot capacity for stateless queue consumers and On-Demand for stateful ingestion workers.
+
+We paired this with Goldilocks / VPA right-sizing recommendations to trim inflated pod CPU requests by 35% without starving burst headroom.
+
+```hcl
+# Terraform snippet: S3 Gateway Endpoint eliminating NAT data processing
+resource "aws_vpc_endpoint" "s3" {
+  vpc_id            = module.vpc.vpc_id
+  service_name      = "com.amazonaws.${var.region}.s3"
+  vpc_endpoint_type = "Gateway"
+  route_table_ids   = module.vpc.private_route_table_ids
+
+  tags = {
+    ManagedBy = "terraform"
+    Purpose   = "finops-nat-bypass"
+  }
+}
+```
+
+### 3. Automated Non-Prod Database Scheduling
+
+Rather than downsizing QA databases and hurting developer test fidelity, we kept the same instance classes and deployed an EventBridge Scheduler + AWS Lambda toggle that stops non-prod RDS clusters at 20:00 UTC on weekdays and leaves them paused over weekends, with a one-command Slack slash hook if anyone needs an evening run.
+
+## Stack
+
+- **Cloud & Networking:** AWS EKS, VPC Gateway & Interface Endpoints, NAT Gateway, EventBridge
+- **Compute & Orchestration:** Karpenter, AWS Graviton3 (ARM64), PodDisruptionBudgets
+- **IaC & FinOps:** Terraform, AWS Cost & Usage Reports (CUR), Kubecost
+
+## Measurable Outcomes
+
+- **Total AWS bill dropped 38%** (\$41,200/month to \$25,600/month) by week 5.
+- **NAT Gateway egress fell 79%** without weakening private subnet isolation.
+- **Karpenter consolidation** cut node count from 34 `m5.2xlarge` nodes to 16 mixed Graviton3 nodes while improving pod scale-out time from 3m 40s to 28s.
+- **Kubecost namespace budgets** now post weekly delta alerts to `#infra-finops` so regressions are caught in PR review instead of the monthly invoice.
+
+## Lessons Learned
+
+1. **Always audit NAT Gateway and cross-AZ data transfer first.** Teams routinely spend weeks tuning EC2 instance types while ignoring silent \$0.045/GB VPC traffic that takes a 20-line Terraform endpoint resource to eliminate.
+2. **Right-sizing requests matters more than discounts.** Savings Plans lock in waste if pod CPU/memory requests are 3x actual P99 usage; right-size workloads first, then commit.

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0c0d10"/>
+  <rect x="48" y="48" width="1104" height="534" rx="12" stroke="#27272a" stroke-width="2"/>
+  <text x="96" y="150" fill="#2dd4bf" font-family="monospace" font-size="22" letter-spacing="2">INDEPENDENT CLOUD &amp; DEVOPS ENGINEER</text>
+  <text x="96" y="255" fill="#f4f4f5" font-family="system-ui, sans-serif" font-size="60" font-weight="600">Daniel Hale</text>
+  <text x="96" y="330" fill="#a1a1aa" font-family="system-ui, sans-serif" font-size="30">AWS &amp; GCP cost optimization, Kubernetes reliability,</text>
+  <text x="96" y="374" fill="#a1a1aa" font-family="system-ui, sans-serif" font-size="30">Terraform foundations, and faster CI/CD delivery.</text>
+  <line x1="96" y1="455" x2="1104" y2="455" stroke="#27272a" stroke-width="1.5"/>
+  <text x="96" y="515" fill="#71717a" font-family="monospace" font-size="22">danielhale.dev · AWS · GCP · Kubernetes · Terraform · CI/CD</text>
+</svg>

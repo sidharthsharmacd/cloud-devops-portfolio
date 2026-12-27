@@ -1,0 +1,29 @@
+{
+  "name": "cloud-devops-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent Cloud & DevOps Engineer portfolio built with Astro, Tailwind CSS, and TypeScript.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "build:preview": "astro build && astro preview",
+    "check": "astro check",
+    "sync:reviews": "tsx scripts/sync-reviews.ts"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^25.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3"
+  }
+}

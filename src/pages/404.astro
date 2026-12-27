@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 Not Found — Daniel Hale">
+  <section class="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
+    <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+      HTTP 404
+    </p>
+    <h1 class="mt-2 text-3xl font-semibold tracking-tight text-[var(--text)]">
+      Route not found
+    </h1>
+    <p class="mt-3 text-sm text-[var(--text-muted)]">
+      The page you requested does not exist or moved during a site update.
+    </p>
+    <div class="mt-6 flex justify-center gap-3">
+      <a
+        href="/"
+        class="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950"
+      >
+        Back to Home
+      </a>
+      <a
+        href="/case-studies"
+        class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text)]"
+      >
+        View Case Studies
+      </a>
+    </div>
+  </section>
+</BaseLayout>

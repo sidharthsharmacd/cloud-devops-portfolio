@@ -1,0 +1,58 @@
+name: Sync Client Reviews
+
+on:
+  schedule:
+    # Run daily at 06:00 UTC
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-reviews:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run automated review sync
+        env:
+          REVIEW_SOURCE: ${{ vars.REVIEW_SOURCE || 'webhook' }}
+          REVIEW_WEBHOOK_URL: ${{ secrets.REVIEW_WEBHOOK_URL }}
+          REVIEW_WEBHOOK_TOKEN: ${{ secrets.REVIEW_WEBHOOK_TOKEN }}
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          GOOGLE_PLACE_ID: ${{ secrets.GOOGLE_PLACE_ID }}
+          CLUTCH_PROFILE_URL: ${{ secrets.CLUTCH_PROFILE_URL }}
+          CLUTCH_API_TOKEN: ${{ secrets.CLUTCH_API_TOKEN }}
+          LINKEDIN_EXPORT_PATH: ${{ vars.LINKEDIN_EXPORT_PATH }}
+        run: npm run sync:reviews
+
+      - name: Verify Astro build after sync
+        run: npm run build
+
+      - name: Open Pull Request if reviews changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: 'chore(reviews): sync client testimonials'
+          title: 'chore(reviews): automated client review sync'
+          body: |
+            Automated daily sync of `src/data/reviews.json` via `scripts/sync-reviews.ts`.
+
+            - Validated against `ReviewsFileSchema` (Zod)
+            - Verified with `npm run build`
+          branch: chore/sync-reviews
+          delete-branch: true
+          add-paths: |
+            src/data/reviews.json

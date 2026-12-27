@@ -1,0 +1,96 @@
+---
+title: 'Cutting Monorepo CI/CD from 42 Minutes to 6 Minutes with BuildKit & Spot Runners'
+clientType: 'Series A Developer Tools Startup'
+role: 'DevOps & Release Engineering Consultant'
+timeline: '3 weeks'
+stack:
+  - 'GitHub Actions'
+  - 'Docker BuildKit'
+  - 'AWS Spot'
+  - 'ECR'
+  - 'Terraform'
+  - 'Argo CD'
+tags:
+  - 'CI/CD'
+  - 'AWS'
+  - 'Terraform'
+summary: 'Eliminated 42-minute monorepo build queues by introducing path-filtered service matrices, ephemeral AWS Graviton spot runners, and remote ECR BuildKit layer caching.'
+metrics:
+  - label: 'Median CI Duration'
+    value: '6 min'
+    note: 'Down from 42 min (-86%)'
+  - label: 'CI Compute Spend'
+    value: '-68%'
+    note: 'GitHub hosted -> AWS Spot'
+  - label: 'Docker Cache Hit Rate'
+    value: '88%'
+    note: 'zstd registry layer cache'
+  - label: 'PR Queue Wait'
+    value: '< 30s'
+    note: 'Auto-scaled runner pool'
+featured: true
+publishedAt: 2026-07-22
+diagramId: 'ci-pipeline'
+placeholderNote: true
+---
+
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## Context & Problem
+
+A 22-person engineering team worked out of a single monorepo containing 9 TypeScript/Go services and shared libraries. Every pull request rebuilt all 9 Docker images serially on standard 2-vCPU GitHub-hosted runners, averaging **42 minutes per run** and frequently hitting concurrency limits during afternoon merges.
+
+Engineers began batching unrelated PRs together to avoid waiting, which increased merge conflicts and made incident root-causing painful.
+
+## Constraints
+
+- **Must preserve strict runner isolation** (ephemeral single-job VMs—no persistent shared runner state that could leak secrets between branches).
+- **Zero long-lived AWS IAM access keys** in GitHub repository secrets.
+- **Minimal workflow boilerplate** so developers could add a new service in under five minutes.
+
+## Architecture & Approach
+
+<ArchitectureDiagram diagramId="ci-pipeline" />
+
+### 1. Affected-Workspace Path Filtering
+
+We replaced the monolithic workflow with a lightweight `changes` pre-flight job using dependency-aware path filters. A documentation tweak or single-service PR now builds and tests only the affected service plus downstream dependents.
+
+### 2. Ephemeral Self-Hosted Runners on AWS Spot
+
+Using Terraform and `terraform-aws-github-runner`, we deployed ephemeral `c7g.2xlarge` (8 vCPU ARM64) spot runners in a dedicated VPC subnet. Each runner boots from a pre-baked AMI with Docker BuildKit pre-warmed, runs exactly one job, and self-terminates—combining 4x CPU throughput with ~70% lower compute cost than hosted larger runners.
+
+### 3. Remote BuildKit Registry Cache + GitHub OIDC
+
+GitHub's built-in 10 GB cache was constantly evicting layers across 9 services. We switched `docker/build-push-action` to `--cache-to=type=registry,mode=max,compression=zstd` backed by a lifecycle-managed ECR cache repository, authenticating purely via GitHub OIDC short-lived tokens.
+
+```yaml
+# Excerpt from reusable build workflow
+- name: Build and push image with ECR registry cache
+  uses: docker/build-push-action@v6
+  with:
+    context: .
+    file: ${{ inputs.dockerfile }}
+    push: true
+    tags: ${{ steps.meta.outputs.tags }}
+    cache-from: type=registry,ref=${{ env.ECR_REGISTRY }}/cache:${{ inputs.service }}
+    cache-to: type=registry,ref=${{ env.ECR_REGISTRY }}/cache:${{ inputs.service }},mode=max,compression=zstd
+```
+
+## Stack
+
+- **CI/CD:** GitHub Actions, GitHub OIDC Federation, `docker/build-push-action` (BuildKit)
+- **Runners & Cloud:** AWS EC2 Spot (Graviton3), AWS ECR, Terraform
+- **Deployment:** Argo CD Image Updater / GitOps manifest bump
+
+## Measurable Outcomes
+
+- **Median PR-to-deploy time dropped from 42 minutes to 6 minutes (-86%).**
+- **Monthly CI runner spend fell 68%** compared to scaling up GitHub-hosted larger runners.
+- **88% Docker layer cache hit rate** across TypeScript and Go multi-stage builds.
+- **Zero static IAM keys** remaining in GitHub Actions secrets.
+
+## Lessons Learned
+
+1. **GitHub's default 10 GB cache silently sabotages monorepos.** Once total layer size exceeds 10 GB, cache thrashing turns every build into a cold compile; ECR registry caching solved this permanently.
+2. **Ephemeral runners give you speed without security debt.** Long-lived pet runners become flaky and risky; single-use spot VMs keep builds deterministic.

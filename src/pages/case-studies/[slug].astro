@@ -1,0 +1,187 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactSection from '../../components/ContactSection.astro';
+
+export async function getStaticPaths() {
+  const studies = (await getCollection('case-studies')).sort(
+    (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
+  );
+
+  return studies.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prevEntry: studies[index + 1] || null,
+      nextEntry: studies[index - 1] || null,
+    },
+  }));
+}
+
+const { entry, prevEntry, nextEntry } = Astro.props;
+const { Content } = await render(entry);
+const {
+  title,
+  clientType,
+  role,
+  timeline,
+  stack,
+  tags,
+  summary,
+  metrics,
+  publishedAt,
+  placeholderNote,
+} = entry.data;
+---
+
+<BaseLayout
+  title={`${title} — Case Study`}
+  description={summary}
+  type="article"
+  publishedTime={publishedAt.toISOString()}
+>
+  <article class="mx-auto max-w-4xl px-4 pt-10 pb-12 sm:px-6 sm:pt-14">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="font-mono text-xs text-[var(--text-muted)]">
+      <a href="/" class="hover:text-[var(--text)]">Home</a>
+      <span class="mx-2">/</span>
+      <a href="/case-studies" class="hover:text-[var(--text)]">Case Studies</a>
+      <span class="mx-2">/</span>
+      <span class="text-[var(--text)]">{entry.id}</span>
+    </nav>
+
+    <header class="mt-6 border-b border-[var(--border)] pb-8">
+      <div class="flex flex-wrap items-center gap-2">
+        {
+          tags.map((tag) => (
+            <a
+              href={`/case-studies?tag=${encodeURIComponent(tag)}`}
+              class="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)] hover:border-zinc-400 hover:text-[var(--text)]"
+            >
+              {tag}
+            </a>
+          ))
+        }
+      </div>
+
+      <h1 class="mt-4 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl sm:leading-tight">
+        {title}
+      </h1>
+
+      <p class="mt-4 text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+        {summary}
+      </p>
+
+      {
+        placeholderNote && (
+          <p class="mt-4 rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2 font-mono text-xs text-[var(--text-muted)]">
+            Note: Client scenario and metrics in this template are realistic editable placeholders.
+          </p>
+        )
+      }
+
+      <!-- Engagement metadata -->
+      <dl class="mt-8 grid grid-cols-1 gap-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 sm:grid-cols-3">
+        <div>
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+            Client Profile
+          </dt>
+          <dd class="mt-1 text-sm font-medium text-[var(--text)]">{clientType}</dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+            Role
+          </dt>
+          <dd class="mt-1 text-sm font-medium text-[var(--text)]">{role}</dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+            Timeline
+          </dt>
+          <dd class="mt-1 font-mono text-sm font-medium text-[var(--text)]">
+            {timeline}
+          </dd>
+        </div>
+      </dl>
+
+      <!-- Outcomes grid -->
+      <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {
+          metrics.map((metric) => (
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
+              <p class="font-mono text-xl font-semibold text-[var(--text)] tabular-nums sm:text-2xl">
+                {metric.value}
+              </p>
+              <p class="mt-1 text-xs font-medium text-[var(--text)]">{metric.label}</p>
+              {metric.note && (
+                <p class="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                  {metric.note}
+                </p>
+              )}
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
+        <span class="text-[var(--text)]">Stack:</span>
+        {
+          stack.map((item, idx) => (
+            <span>
+              {item}
+              {idx < stack.length - 1 ? ' ·' : ''}
+            </span>
+          ))
+        }
+      </div>
+    </header>
+
+    <!-- Narrative Body -->
+    <div class="prose-editorial mt-8">
+      <Content />
+    </div>
+
+    <!-- Prev / Next Case Study Navigation -->
+    <nav
+      aria-label="Case study pagination"
+      class="mt-14 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
+    >
+      <div>
+        {
+          prevEntry && (
+            <a
+              href={`/case-studies/${prevEntry.id}`}
+              class="block rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-zinc-400 dark:hover:border-zinc-600"
+            >
+              <span class="font-mono text-[11px] text-[var(--text-muted)]">
+                &lt;- Previous Case Study
+              </span>
+              <p class="mt-1 text-sm font-medium text-[var(--text)]">
+                {prevEntry.data.title}
+              </p>
+            </a>
+          )
+        }
+      </div>
+      <div>
+        {
+          nextEntry && (
+            <a
+              href={`/case-studies/${nextEntry.id}`}
+              class="block rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 text-right transition-colors hover:border-zinc-400 dark:hover:border-zinc-600"
+            >
+              <span class="font-mono text-[11px] text-[var(--text-muted)]">
+                Next Case Study -&gt;
+              </span>
+              <p class="mt-1 text-sm font-medium text-[var(--text)]">
+                {nextEntry.data.title}
+              </p>
+            </a>
+          )
+        }
+      </div>
+    </nav>
+  </article>
+
+  <ContactSection compact heading="Want similar results in your stack?" />
+</BaseLayout>

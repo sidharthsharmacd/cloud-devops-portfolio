@@ -1,0 +1,29 @@
+---
+title: 'Why Your AWS NAT Gateway Costs More Than Half Your Compute'
+summary: 'A short field checklist for tracing silent AWS NAT egress charges across ECR, S3, and cross-AZ Kubernetes traffic—and fixing them in 20 lines of Terraform.'
+publishedAt: 2026-11-03
+tags:
+  - 'AWS'
+  - 'FinOps'
+  - 'Terraform'
+readingTime: '4 min read'
+draft: false
+---
+
+When startups bring me in to audit a creeping AWS bill, they almost always suspect EC2 or RDS instance sizes first. Yet in roughly half of the accounts I inspect, **data transfer and NAT Gateway processing** are silently eating 15–25% of the entire invoice.
+
+## The Hidden Multiplier
+
+In `us-east-1`, a NAT Gateway charges:
+- **\$0.045 per hour** per gateway (~$32/month per AZ), plus
+- **\$0.045 per GB processed**—on top of any standard AWS data transfer fees.
+
+If your private EKS or ECS tasks pull 400 MB container images on every autoscaling event, ship verbose JSON logs, and stream analytics parquet files to S3 through a NAT Gateway, you are paying **\$45 per terabyte** just to talk to AWS services on the same region's backbone.
+
+## The 15-Minute Fix
+
+1. **Add S3 and DynamoDB Gateway Endpoints first.** They cost **\$0.00/hour and \$0.00/GB** and immediately route S3/Dynamo traffic over AWS private links instead of NAT.
+2. **Check Interface Endpoints for ECR (`ecr.api`, `ecr.dkr`) and CloudWatch Logs.** Interface endpoints cost ~\$7.30/month per AZ + \$0.01/GB—roughly a **4.5x reduction** per GB compared to NAT Gateway.
+3. **Keep pod traffic AZ-local where sensible.** Enabling Kubernetes Topology Aware Routing (or Istio/Envoy locality weighting) cuts cross-AZ transfer (\$0.02/GB round-trip) between chatty microservices.
+
+Before buying a 3-year Compute Savings Plan, run VPC Flow Logs for 24 hours and group by `dstaddr` against AWS IP ranges—it is usually the fastest ROI in cloud infrastructure.

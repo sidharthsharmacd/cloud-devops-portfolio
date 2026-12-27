@@ -1,0 +1,53 @@
+{
+  "lastSyncedAt": "2026-12-20T06:00:00.000Z",
+  "syncSource": "seed",
+  "reviews": [
+    {
+      "id": "rev-northstar-01",
+      "author": "Rachel Mercer",
+      "role": "VP of Engineering",
+      "company": "Northstar Ledger (Series B Fintech)",
+      "rating": 5,
+      "source": "Clutch",
+      "sourceUrl": "https://clutch.co/profile/daniel-hale-cloud-consulting",
+      "verified": true,
+      "publishedAt": "2026-11-12",
+      "quote": "Daniel took over our fragmented ECS deployment scripts and moved six revenue-critical services onto multi-AZ EKS with zero customer-facing downtime. What stood out was his refusal to over-engineer: our four-person backend team understood every Terraform module before he handed it off."
+    },
+    {
+      "id": "rev-kestrel-02",
+      "author": "Marcus Lindqvist",
+      "role": "CTO",
+      "company": "Kestrel Analytics",
+      "rating": 5,
+      "source": "LinkedIn",
+      "sourceUrl": "https://linkedin.com/in/danielhale-infra",
+      "verified": true,
+      "publishedAt": "2026-09-28",
+      "quote": "Our AWS bill had crept past $41k/month and nobody could tell which workloads were driving the NAT and RDS spikes. Within two weeks Daniel found $15.6k/month in safe reductions, wrote the Karpenter and VPC endpoint PRs himself, and paid for the engagement three times over in the first quarter."
+    },
+    {
+      "id": "rev-verve-03",
+      "author": "Priya Nair",
+      "role": "Head of Platform",
+      "company": "SignalRoute Logistics",
+      "rating": 5,
+      "source": "Google",
+      "sourceUrl": "https://maps.google.com/?q=Daniel+Hale+Cloud+Consulting",
+      "verified": true,
+      "publishedAt": "2026-07-19",
+      "quote": "Our monorepo CI queue was taking 42 minutes per merge and engineers were batching risky PRs just to avoid waiting. Daniel redesigned our GitHub Actions caching and spot-runner setup down to 6 minutes, and trimmed alert fatigue so our on-call week stopped feeling like triage."
+    },
+    {
+      "id": "rev-alder-04",
+      "author": "Tomás Echeverría",
+      "role": "Co-Founder",
+      "company": "Alder Health Ops",
+      "rating": 5,
+      "source": "Direct",
+      "verified": true,
+      "publishedAt": "2026-05-04",
+      "quote": "We brought Daniel on two days a week ahead of our SOC 2 Type II audit. He replaced shared IAM keys with GitHub OIDC, locked down RDS network boundaries, and left clean runbooks our auditor signed off on without a single finding on cloud access."
+    }
+  ]
+}

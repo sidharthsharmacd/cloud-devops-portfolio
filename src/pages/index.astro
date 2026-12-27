@@ -1,0 +1,147 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OutcomesStrip from '../components/OutcomesStrip.astro';
+import CaseStudyCard from '../components/CaseStudyCard.astro';
+import ServicesSection from '../components/ServicesSection.astro';
+import ReviewsSection from '../components/ReviewsSection.astro';
+import ContactSection from '../components/ContactSection.astro';
+import { CORE_STACK, SITE_CONFIG } from '../config/site';
+
+const allStudies = await getCollection('case-studies');
+const featuredStudies = allStudies
+  .filter((s) => s.data.featured)
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 3);
+---
+
+<BaseLayout title={SITE_CONFIG.title} description={SITE_CONFIG.description}>
+  <!-- Hero -->
+  <section class="mx-auto max-w-5xl px-4 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-20">
+    <div class="fade-in-up max-w-3xl">
+      <div class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-xs text-[var(--text-muted)]">
+        <span class="h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+        <span>{SITE_CONFIG.availability}</span>
+      </div>
+
+      <h1 class="mt-6 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl sm:leading-[1.12]">
+        I help engineering teams cut AWS &amp; GCP waste, stabilize Kubernetes, and ship CI/CD in minutes.
+      </h1>
+
+      <p class="mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+        I’m {SITE_CONFIG.name}, an independent Cloud &amp; DevOps engineer with 11+ years running production infrastructure. I embed directly with Series A–C software teams to turn fragile click-ops setups into boring, documented, cost-predictable systems.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a
+          href="/contact"
+          class="inline-flex h-11 items-center rounded-md bg-zinc-900 px-5 text-sm font-medium text-zinc-50 transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+        >
+          Book a Discovery Call
+        </a>
+        <a
+          href="/case-studies"
+          class="inline-flex h-11 items-center rounded-md border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-medium text-[var(--text)] transition-colors hover:border-zinc-400 dark:hover:border-zinc-600"
+        >
+          View Case Studies
+        </a>
+        <a
+          href={`mailto:${SITE_CONFIG.email}`}
+          class="px-2 font-mono text-xs text-[var(--text-muted)] underline-offset-4 hover:text-[var(--text)] hover:underline"
+        >
+          {SITE_CONFIG.email}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Selected Outcomes -->
+  <OutcomesStrip />
+
+  <!-- Featured Case Studies -->
+  <section class="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+    <div class="flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-6 sm:flex-row sm:items-end">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+          Selected Work
+        </p>
+        <h2 class="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
+          Featured Case Studies
+        </h2>
+      </div>
+      <a
+        href="/case-studies"
+        class="font-mono text-xs font-medium text-[var(--accent)] hover:underline"
+      >
+        Browse all {allStudies.length} case studies -&gt;
+      </a>
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      {featuredStudies.map((entry) => <CaseStudyCard entry={entry} />)}
+    </div>
+  </section>
+
+  <!-- Services & Engagement Models -->
+  <ServicesSection />
+
+  <!-- Client Reviews -->
+  <ReviewsSection />
+
+  <!-- About & Working Style -->
+  <section id="about" class="mx-auto max-w-5xl px-4 pt-16 pb-8 sm:px-6 sm:pt-20">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+      <div class="space-y-4 lg:col-span-6">
+        <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+          Working Style
+        </p>
+        <h2 class="text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
+          Senior hands on the keyboard, clean handoff when we finish.
+        </h2>
+        <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+          Most infrastructure problems are not solved by adding another Kubernetes operator or observability SaaS tool—they come from unowned Terraform state, inflated pod requests, silent NAT egress, and slow CI loops.
+        </p>
+        <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+          I work solo—never delegating to junior contractors. Every change arrives as a small, reviewed pull request in your repository with clear runbooks and pairing sessions so your own engineers stay confident long after the engagement wraps.
+        </p>
+        <div class="pt-2">
+          <a
+            href="/about"
+            class="font-mono text-xs font-medium text-[var(--accent)] hover:underline"
+          >
+            Read full bio &amp; client FAQ -&gt;
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6">
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6">
+          <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+            Core Infrastructure Stack
+          </p>
+          <dl class="mt-4 divide-y divide-[var(--border)]">
+            {
+              CORE_STACK.map((group) => (
+                <div class="py-3.5 first:pt-0 last:pb-0">
+                  <dt class="font-mono text-xs font-medium text-[var(--text)]">
+                    {group.category}
+                  </dt>
+                  <dd class="mt-1.5 flex flex-wrap gap-1.5">
+                    {group.items.map((item) => (
+                      <span class="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                        {item}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact CTA -->
+  <ContactSection />
+</BaseLayout>

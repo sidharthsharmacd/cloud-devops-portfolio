@@ -1,0 +1,87 @@
+---
+title: 'Reducing On-Call Alert Fatigue by 74% with GKE OpenTelemetry & SLO Burn Rates'
+clientType: 'Series B Supply Chain & Logistics Platform'
+role: 'Site Reliability & Observability Consultant'
+timeline: '4 weeks'
+stack:
+  - 'GCP GKE'
+  - 'OpenTelemetry'
+  - 'Prometheus'
+  - 'Grafana'
+  - 'Terraform'
+  - 'PagerDuty'
+tags:
+  - 'GCP'
+  - 'Kubernetes'
+  - 'Terraform'
+  - 'CI/CD'
+summary: 'Replaced 140+ noisy threshold alerts on GKE with OpenTelemetry tail sampling, Terraform-managed multi-window SLO burn-rate alerts, and runbook-linked dashboards.'
+metrics:
+  - label: 'Off-Hours Pages'
+    value: '-74%'
+    note: '46 -> 12 pages / month'
+  - label: 'MTTR'
+    value: '14 min'
+    note: 'Down from 52 min'
+  - label: 'Telemetry Spend'
+    value: '-41%'
+    note: 'Cardinality & tail sampling'
+  - label: 'Alert Coverage'
+    value: '100% IaC'
+    note: 'All rules in Terraform'
+featured: false
+publishedAt: 2026-06-11
+diagramId: 'gke-observability'
+placeholderNote: true
+---
+
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## Context & Problem
+
+A logistics platform running 30+ Go and Node.js microservices on Google Kubernetes Engine (GKE) averaged **46 PagerDuty pages per month**—over 70% of which self-resolved before an engineer finished opening their laptop. Meanwhile, real customer-facing slowdowns in shipment tracking occasionally went unnoticed because alerts fired on raw node CPU instead of user-impacting latency or error budgets.
+
+To make matters worse, unindexed high-cardinality labels (`shipment_uuid` in HTTP metric paths) caused GCP Managed Prometheus ingestion costs to spike.
+
+## Constraints
+
+- **No vendor lock-in migration**—keep existing GCP Managed Service for Prometheus and Grafana Cloud stack.
+- **Every alert and dashboard must live in Git** (Terraform), ending ad-hoc UI edits that nobody could review.
+- **Preserve 100% of error traces** while cutting overall trace volume.
+
+## Architecture & Approach
+
+<ArchitectureDiagram diagramId="gke-observability" />
+
+### 1. Cardinality Hygiene & Tail-Based Trace Sampling
+
+We deployed an OpenTelemetry Collector gateway tier on GKE that:
+- Normalizes dynamic UUID path segments (`/v1/shipments/{id}`) before Prometheus scraping, cutting active time-series count by 62%.
+- Applies **tail-based sampling**: 100% of HTTP 5xx, gRPC errors, and traces exceeding 1,500ms are retained, while healthy sub-200ms health checks are sampled at 5%.
+
+### 2. Multi-Window SLO Burn-Rate Alerting
+
+We audited all 140+ legacy PagerDuty alerts and deleted or downgraded CPU/memory threshold alarms to Slack warnings. For the five customer-critical user journeys, we implemented Google SRE multi-window burn-rate rules in Terraform:
+- **Fast burn (14.4x over 1h + 5m):** Page immediately.
+- **Slow burn (6x over 6h + 30m):** Create a next-business-day ticket.
+
+### 3. Runbook Links Inside Every Alert Payload
+
+Every PagerDuty rule now carries a `runbook_url` pointing to a markdown runbook in the service's own repository plus a pre-filtered Grafana Explore link scoped to that service and namespace.
+
+## Stack
+
+- **Cloud & Kubernetes:** Google Cloud (GKE Autopilot & Standard), Cloud Trace
+- **Observability:** OpenTelemetry Collector, GCP Managed Prometheus, Grafana, PagerDuty
+- **Automation:** Terraform (`grafana` & `pagerduty` providers), GitHub Actions
+
+## Measurable Outcomes
+
+- **Off-hours PagerDuty pages dropped 74%** (46/month down to 12/month), with >90% actionable signal.
+- **Mean Time to Resolution (MTTR) improved from 52 minutes to 14 minutes** thanks to pre-linked traces and runbooks.
+- **Observability ingestion spend fell 41%** after stripping unbounded UUID metric labels and enabling tail sampling.
+
+## Lessons Learned
+
+1. **Page on symptoms, log causes.** High pod CPU is rarely an incident by itself; latency and error-budget burn tell you whether users are actually hurt.
+2. **Telemetry cardinality bugs are silently expensive.** One unmasked UUID route parameter in a Go HTTP middleware costs more per month than an entire GKE node pool.

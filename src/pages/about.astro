@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactSection from '../components/ContactSection.astro';
+import { CLIENT_FAQS, CORE_STACK, SITE_CONFIG } from '../config/site';
+---
+
+<BaseLayout
+  title="About & FAQ — Daniel Hale"
+  description="Background, engineering principles, core cloud stack, and frequently asked questions for prospective Cloud & DevOps clients."
+>
+  <section class="mx-auto max-w-4xl px-4 pt-12 pb-10 sm:px-6 sm:pt-16">
+    <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+      About
+    </p>
+    <h1 class="mt-2 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">
+      Calm infrastructure engineering for teams scaling past early MVP habits.
+    </h1>
+
+    <div class="mt-8 space-y-5 text-base leading-relaxed text-[var(--text-muted)]">
+      <p>
+        I’m <strong class="font-medium text-[var(--text)]">{SITE_CONFIG.name}</strong>, an independent Cloud &amp; DevOps consultant based in {SITE_CONFIG.location.replace('Remote · ', '')}. Over the past 11 years I’ve led infrastructure, platform engineering, and SRE work for B2B SaaS, fintech, and developer-tool companies—first as a staff infrastructure engineer, and for the last five years as an independent specialist.
+      </p>
+      <p>
+        Most teams reach out when one of three things happens: their AWS or GCP invoice starts climbing faster than revenue, deployments turn into slow Friday-afternoon rituals, or an upcoming SOC 2 audit exposes years of console-created IAM shortcuts.
+      </p>
+      <p>
+        My bias is toward <strong class="font-medium text-[var(--text)]">boring, legible systems</strong>. If your team has 12 engineers, you do not need a custom service mesh or three layers of YAML generators. You need clean Terraform boundaries, predictable container autoscaling, fast CI feedback loops, and alerts that only fire when customer experience is actually at risk.
+      </p>
+    </div>
+
+    <!-- Principles -->
+    <div class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
+        <p class="font-mono text-xs text-[var(--accent)]">01 / Ownership</p>
+        <h2 class="mt-2 text-sm font-semibold text-[var(--text)]">
+          Everything lands in your repos
+        </h2>
+        <p class="mt-1.5 text-sm text-[var(--text-muted)]">
+          Zero proprietary modules or vendor lock-in. All Terraform, Helm charts, and runbooks are committed directly to your GitHub org.
+        </p>
+      </div>
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
+        <p class="font-mono text-xs text-[var(--accent)]">02 / Measurement</p>
+        <h2 class="mt-2 text-sm font-semibold text-[var(--text)]">
+          Profile before optimizing
+        </h2>
+        <p class="mt-1.5 text-sm text-[var(--text-muted)]">
+          Every cost or latency change starts with CUR billing queries, VPC Flow Logs, or CI stage timings—never guesswork.
+        </p>
+      </div>
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
+        <p class="font-mono text-xs text-[var(--accent)]">03 / Handoff</p>
+        <h2 class="mt-2 text-sm font-semibold text-[var(--text)]">
+          Built to outlast the contract
+        </h2>
+        <p class="mt-1.5 text-sm text-[var(--text-muted)]">
+          I pair with your engineers on PRs and run architecture walkthroughs so your team operates the platform comfortably.
+        </p>
+      </div>
+    </div>
+
+    <!-- Stack -->
+    <div class="mt-12 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6">
+      <h2 class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+        Technical Stack &amp; Tooling
+      </h2>
+      <dl class="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2">
+        {
+          CORE_STACK.map((group) => (
+            <div>
+              <dt class="text-sm font-semibold text-[var(--text)]">{group.category}</dt>
+              <dd class="mt-2 flex flex-wrap gap-1.5">
+                {group.items.map((item) => (
+                  <span class="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 font-mono text-xs text-[var(--text-muted)]">
+                    {item}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <!-- Client FAQ -->
+    <div class="mt-14">
+      <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+        FAQ
+      </p>
+      <h2 class="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text)]">
+        Questions from engineering leaders
+      </h2>
+      <dl class="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+        {
+          CLIENT_FAQS.map((item) => (
+            <div class="py-5">
+              <dt class="text-base font-medium text-[var(--text)]">{item.question}</dt>
+              <dd class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                {item.answer}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <ContactSection compact />
+</BaseLayout>

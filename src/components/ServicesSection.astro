@@ -1,0 +1,66 @@
+---
+import { SERVICES } from '../config/site';
+---
+
+<section id="services" class="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+  <div class="flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-6 sm:flex-row sm:items-end">
+    <div>
+      <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+        Engagements
+      </p>
+      <h2 class="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
+        Services &amp; Engagement Models
+      </h2>
+    </div>
+    <p class="max-w-md text-sm text-[var(--text-muted)]">
+      Scoped to ship working infrastructure into your repositories—never slide decks that sit untouched.
+    </p>
+  </div>
+
+  <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+    {
+      SERVICES.map((service) => (
+        <div class="flex flex-col justify-between rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                {service.engagementType}
+              </span>
+              <span class="font-mono text-[11px] text-[var(--accent)]">
+                {service.timeline}
+              </span>
+            </div>
+
+            <h3 class="mt-4 text-lg font-semibold tracking-tight text-[var(--text)]">
+              {service.name}
+            </h3>
+
+            <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+              {service.summary}
+            </p>
+
+            <div class="mt-5 border-t border-[var(--border)] pt-4">
+              <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                Key deliverables
+              </p>
+              <ul class="mt-2.5 space-y-2 text-sm text-[var(--text-muted)]">
+                {service.deliverables.map((item) => (
+                  <li class="flex items-start gap-2">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-6 border-t border-[var(--border)] pt-4">
+            <p class="font-mono text-[11px] text-[var(--text-muted)]">
+              Best fit: <span class="text-[var(--text)]">{service.idealFor}</span>
+            </p>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>

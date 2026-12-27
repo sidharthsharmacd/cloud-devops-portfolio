@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --surface-muted: #f4f4f2;
+    --text: #18181b;
+    --text-muted: #52525b;
+    --border: #e4e4e7;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
+  }
+
+  .dark {
+    --bg: #0c0d10;
+    --surface: #13151a;
+    --surface-muted: #1a1d24;
+    --text: #f4f4f5;
+    --text-muted: #a1a1aa;
+    --border: #27272a;
+    --accent: #2dd4bf;
+    --accent-soft: #0f2926;
+  }
+
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+      sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.65;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
+      Consolas, monospace;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+}
+
+/* Editorial prose styling for MDX case studies and writing */
+.prose-editorial {
+  color: var(--text);
+  font-size: 1.03125rem;
+  line-height: 1.75;
+}
+
+.prose-editorial > * + * {
+  margin-top: 1.25rem;
+}
+
+.prose-editorial h2 {
+  margin-top: 2.75rem;
+  margin-bottom: 0.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.prose-editorial h3 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.prose-editorial p,
+.prose-editorial li {
+  color: var(--text-muted);
+}
+
+.prose-editorial strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.prose-editorial ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+}
+
+.prose-editorial ol {
+  list-style-type: decimal;
+  padding-left: 1.25rem;
+}
+
+.prose-editorial li + li {
+  margin-top: 0.45rem;
+}
+
+.prose-editorial blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 1rem;
+  color: var(--text);
+  font-style: italic;
+}
+
+.prose-editorial pre {
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  padding: 1rem 1.125rem;
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.prose-editorial :not(pre) > code {
+  border-radius: 0.25rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface-muted);
+  padding: 0.12rem 0.38rem;
+  font-size: 0.84em;
+  color: var(--text);
+}
+
+/* Subtle section reveal */
+@media (prefers-reduced-motion: no-preference) {
+  .fade-in-up {
+    animation: fadeInUp 0.35s ease-out both;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

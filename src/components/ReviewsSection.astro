@@ -1,0 +1,114 @@
+---
+import rawReviews from '../data/reviews.json';
+import { ReviewsFileSchema } from '../lib/reviews';
+
+const parsed = ReviewsFileSchema.safeParse(rawReviews);
+const reviewsData = parsed.success
+  ? parsed.data
+  : { lastSyncedAt: '', syncSource: 'fallback', reviews: [] };
+
+const formattedSyncDate = reviewsData.lastSyncedAt
+  ? new Date(reviewsData.lastSyncedAt).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    })
+  : 'Unknown';
+---
+
+<section id="reviews" class="border-y border-[var(--border)] bg-[var(--surface)]/40">
+  <div class="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+    <div class="flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-6 sm:flex-row sm:items-end">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+          Client Feedback
+        </p>
+        <h2 class="mt-1.5 text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
+          Verified Engineering Reviews
+        </h2>
+      </div>
+      <div class="flex items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
+        <span class="inline-block h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+        <span>
+          Synced {formattedSyncDate} · source: {reviewsData.syncSource}
+        </span>
+      </div>
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+      {
+        reviewsData.reviews.map((review) => (
+          <figure class="flex flex-col justify-between rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6">
+            <div>
+              <div class="flex items-center justify-between gap-3">
+                <div
+                  class="flex items-center gap-0.5 text-amber-600 dark:text-amber-400"
+                  aria-label={`Rated ${review.rating} out of 5`}
+                >
+                  {Array.from({ length: 5 }).map((_, idx) => (
+                    <svg
+                      class:list={[
+                        'h-3.5 w-3.5',
+                        idx < Math.round(review.rating)
+                          ? 'fill-current'
+                          : 'fill-none stroke-current opacity-30',
+                      ]}
+                      viewBox="0 0 20 20"
+                      aria-hidden="true"
+                    >
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.178 3.625a1 1 0 00.95.69h3.812c.969 0 1.371 1.24.588 1.81l-3.084 2.24a1 1 0 00-.364 1.118l1.178 3.625c.3.921-.755 1.688-1.54 1.118l-3.084-2.24a1 1 0 00-1.176 0l-3.084 2.24c-.784.57-1.838-.197-1.539-1.118l1.178-3.625a1 1 0 00-.364-1.118L2.24 9.052c-.783-.57-.38-1.81.588-1.81h3.812a1 1 0 00.95-.69l1.178-3.625z" />
+                    </svg>
+                  ))}
+                  <span class="ml-1.5 font-mono text-xs text-[var(--text-muted)]">
+                    {review.rating.toFixed(1)}
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  {review.verified && (
+                    <span class="rounded border border-teal-700/20 bg-teal-50 px-2 py-0.5 font-mono text-[10px] font-medium text-teal-800 dark:border-teal-400/25 dark:bg-teal-950/60 dark:text-teal-300">
+                      Verified
+                    </span>
+                  )}
+                  {review.sourceUrl ? (
+                    <a
+                      href={review.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)] hover:text-[var(--text)]"
+                    >
+                      {review.source}
+                    </a>
+                  ) : (
+                    <span class="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                      {review.source}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <blockquote class="mt-4 text-sm leading-relaxed text-[var(--text)]">
+                “{review.quote}”
+              </blockquote>
+            </div>
+
+            <figcaption class="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-4 text-xs">
+              <div>
+                <p class="font-medium text-[var(--text)]">{review.author}</p>
+                <p class="text-[var(--text-muted)]">
+                  {review.role}, {review.company}
+                </p>
+              </div>
+              <time
+                datetime={review.publishedAt}
+                class="font-mono text-[11px] text-[var(--text-muted)]"
+              >
+                {review.publishedAt}
+              </time>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>
